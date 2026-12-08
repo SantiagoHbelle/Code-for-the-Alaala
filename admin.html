@@ -1,0 +1,3084 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#09070f" />
+    <title>ALAALA</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+      :root {
+        --paper: #f5efe5;
+        --paper-deep: #eee5d7;
+        --card: #fffaf2;
+        --ink: #30231f;
+        --ink-soft: #75675d;
+        --brown: #392720;
+        --brown-2: #50372d;
+        --sage: #84936d;
+        --sage-light: #e4e9d9;
+        --line: #e8dfd2;
+        --gold: #c6a45c;
+        --red: #a8564b;
+        --red-light: #f4e4df;
+        --green: #60764d;
+        --green-light: #e7eddf;
+        --shadow: 0 12px 34px rgba(57, 39, 32, 0.07);
+        --radius: 18px;
+        --font: Georgia, "Times New Roman", serif;
+        --sans:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: var(--sans);
+        font-size: 14px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: flex;
+      }
+      .sidebar {
+        width: 248px;
+        flex: 0 0 248px;
+        min-height: 100vh;
+        padding: 24px 17px;
+        background: var(--brown);
+        color: #f8f0e5;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        z-index: 20;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 8px 28px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+      }
+      .brand-mark {
+        width: 43px;
+        height: 43px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        display: grid;
+        place-items: center;
+        font-family: var(--font);
+        font-size: 12px;
+        line-height: 1.05;
+        text-align: center;
+        color: #fff7ec;
+      }
+      .brand-name {
+        font-family: var(--font);
+        font-size: 23px;
+        letter-spacing: 0.08em;
+      }
+      .brand-sub {
+        display: block;
+        color: #c9b7a7;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        margin-top: 3px;
+        text-transform: uppercase;
+      }
+      .nav-label {
+        color: #bba99a;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        padding: 27px 12px 10px;
+      }
+      .nav-list {
+        display: grid;
+        gap: 6px;
+      }
+      .nav-link {
+        border: 0;
+        width: 100%;
+        text-align: left;
+        color: #d8c9bc;
+        background: transparent;
+        padding: 12px 13px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+      }
+      .nav-link.active {
+        background: #f2eadc;
+        color: var(--brown);
+      }
+      .nav-icon {
+        width: 19px;
+        text-align: center;
+        font-size: 16px;
+      }
+      .sidebar-bottom {
+        margin-top: auto;
+      }
+      .admin-mini {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.13);
+        margin-top: 20px;
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        border-radius: 50%;
+        background: var(--sage);
+        color: white;
+        display: grid;
+        place-items: center;
+        font-family: var(--font);
+        font-size: 14px;
+      }
+      .admin-name {
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .admin-role {
+        font-size: 10px;
+        color: #c9b7a7;
+        margin-top: 3px;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        padding: 28px clamp(18px, 3.2vw, 48px) 50px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 29px;
+      }
+      .eyebrow {
+        color: var(--sage);
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+      h1 {
+        font-family: var(--font);
+        font-weight: 500;
+        font-size: clamp(30px, 4vw, 43px);
+        letter-spacing: -0.04em;
+        margin: 7px 0 6px;
+      }
+      h2 {
+        font-family: var(--font);
+        font-size: 25px;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        margin: 0;
+      }
+      h3 {
+        font-family: var(--font);
+        font-weight: 500;
+        font-size: 18px;
+        margin: 0 0 8px;
+      }
+      .muted {
+        color: var(--ink-soft);
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .date-chip {
+        border: 1px solid var(--line);
+        background: rgba(255, 250, 242, 0.65);
+        border-radius: 999px;
+        padding: 10px 14px;
+        color: var(--ink-soft);
+        font-size: 11px;
+      }
+      .mobile-menu {
+        display: none;
+      }
+
+      .page {
+        display: none;
+        animation: appear 0.18s ease-out;
+      }
+      .page.active {
+        display: block;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0.6;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .page-intro {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+      .page-intro p {
+        color: var(--ink-soft);
+        margin: 8px 0 0;
+        line-height: 1.6;
+        max-width: 620px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-bottom: 19px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid rgba(95, 75, 60, 0.08);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .stat-card {
+        padding: 19px 19px 17px;
+        min-height: 126px;
+      }
+      .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .stat-label {
+        color: var(--ink-soft);
+        font-size: 11px;
+      }
+      .stat-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--paper);
+        color: var(--brown-2);
+      }
+      .stat-value {
+        font-family: var(--font);
+        font-size: 34px;
+        line-height: 1;
+        margin-top: 17px;
+      }
+      .stat-note {
+        font-size: 10px;
+        color: var(--ink-soft);
+        margin-top: 7px;
+      }
+      .overview-grid {
+        grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);
+        align-items: start;
+      }
+      .panel {
+        padding: 21px;
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+      }
+      .panel-kicker {
+        color: var(--sage);
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .text-button {
+        border: 0;
+        background: transparent;
+        color: var(--sage);
+        font-weight: 700;
+        font-size: 11px;
+        padding: 7px 0;
+      }
+      .text-button:hover {
+        color: var(--brown);
+      }
+      .recent-list,
+      .activity-list {
+        display: grid;
+        gap: 0;
+      }
+      .recent-row {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+      }
+      .thumb {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        object-fit: cover;
+        background: var(--paper-deep);
+      }
+      .row-title {
+        font-weight: 650;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .row-sub {
+        color: var(--ink-soft);
+        font-size: 10px;
+        margin-top: 5px;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border-radius: 999px;
+        padding: 6px 9px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: capitalize;
+        white-space: nowrap;
+      }
+      .status.pending {
+        background: #f4ecd9;
+        color: #896c32;
+      }
+      .status.approved {
+        background: var(--green-light);
+        color: var(--green);
+      }
+      .status.rejected {
+        background: var(--red-light);
+        color: var(--red);
+      }
+      .how-card {
+        background: var(--sage);
+        color: #fffaf2;
+        padding: 23px;
+        border-radius: var(--radius);
+        min-height: 190px;
+      }
+      .how-card .panel-kicker {
+        color: #e3e8d9;
+      }
+      .how-card h3 {
+        font-size: 24px;
+        line-height: 1.15;
+        max-width: 250px;
+      }
+      .how-card p {
+        color: #edf0e7;
+        font-size: 11px;
+        line-height: 1.6;
+        margin: 0;
+      }
+      .activity-card {
+        margin-top: 16px;
+      }
+      .activity-item {
+        display: flex;
+        gap: 11px;
+        padding: 11px 0;
+        border-top: 1px solid var(--line);
+      }
+      .activity-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gold);
+        margin-top: 5px;
+        flex: 0 0 8px;
+      }
+      .activity-copy {
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      .activity-copy small {
+        display: block;
+        color: var(--ink-soft);
+        margin-top: 3px;
+        font-size: 10px;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 15px;
+      }
+      .toolbar-left,
+      .toolbar-right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .search-wrap {
+        position: relative;
+      }
+      .search-wrap span {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #948477;
+      }
+      .field {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: #fffdf8;
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 11px 12px;
+        outline: none;
+        min-height: 40px;
+      }
+      .search-input {
+        width: min(280px, 75vw);
+        padding-left: 34px;
+      }
+      .field:focus {
+        border-color: var(--sage);
+        box-shadow: 0 0 0 3px rgba(132, 147, 109, 0.13);
+      }
+      select.field {
+        width: auto;
+        min-width: 150px;
+      }
+      .btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 11px 15px;
+        font-weight: 700;
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      .btn-primary {
+        background: var(--brown);
+        color: #fff8ef;
+      }
+      .btn-primary:hover {
+        background: var(--brown-2);
+      }
+      .btn-soft {
+        background: var(--sage-light);
+        color: #50613f;
+      }
+      .btn-soft:hover {
+        background: #d9e1cc;
+      }
+      .btn-danger {
+        background: var(--red-light);
+        color: var(--red);
+      }
+      .btn-outline {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink-soft);
+      }
+      .table-card {
+        overflow: hidden;
+      }
+      .table-scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 700px;
+      }
+      th {
+        text-align: left;
+        color: #897b70;
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        font-weight: 750;
+        background: #fbf5eb;
+        padding: 14px 17px;
+      }
+      td {
+        padding: 14px 17px;
+        border-top: 1px solid var(--line);
+        font-size: 11px;
+        vertical-align: middle;
+      }
+      tr:hover td {
+        background: rgba(245, 239, 229, 0.45);
+      }
+      .table-title {
+        font-weight: 700;
+        font-size: 12px;
+      }
+      .table-sub {
+        color: var(--ink-soft);
+        font-size: 10px;
+        margin-top: 4px;
+        max-width: 290px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .table-actions {
+        display: flex;
+        gap: 6px;
+      }
+      .mini-btn {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 9px;
+        color: var(--ink-soft);
+        background: #fffaf2;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .mini-btn:hover {
+        border-color: var(--sage);
+        color: var(--sage);
+      }
+      .empty {
+        padding: 42px 20px;
+        text-align: center;
+        color: var(--ink-soft);
+      }
+      .empty-icon {
+        font-family: var(--font);
+        font-size: 34px;
+        color: var(--sage);
+        margin-bottom: 8px;
+      }
+      .empty strong {
+        display: block;
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 6px;
+      }
+      .loading {
+        padding: 25px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 11px;
+      }
+      .notice {
+        border-radius: 12px;
+        padding: 12px 15px;
+        font-size: 11px;
+        line-height: 1.55;
+        margin-bottom: 15px;
+      }
+      .notice.info {
+        background: #edf0e6;
+        color: #566449;
+      }
+      .notice.warn {
+        background: #f4ecd9;
+        color: #80662f;
+      }
+      .notice.error {
+        background: var(--red-light);
+        color: var(--red);
+      }
+      .notice.success {
+        background: var(--green-light);
+        color: var(--green);
+      }
+      .pagination-note {
+        color: var(--ink-soft);
+        font-size: 10px;
+        padding: 13px 17px;
+        border-top: 1px solid var(--line);
+      }
+
+      .login-screen {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 22px;
+        background:
+          radial-gradient(circle at 15% 10%, #e7e0d1 0, transparent 34%),
+          var(--paper);
+      }
+      .login-card {
+        width: min(430px, 100%);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 34px;
+        box-shadow: 0 22px 60px rgba(57, 39, 32, 0.1);
+      }
+      .login-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 30px;
+      }
+      .login-brand .brand-mark {
+        background: var(--brown);
+        width: 49px;
+        height: 49px;
+      }
+      .login-card h1 {
+        font-size: 34px;
+      }
+      .login-card > p {
+        color: var(--ink-soft);
+        line-height: 1.6;
+        font-size: 12px;
+      }
+      .form-group {
+        margin: 17px 0;
+      }
+      .form-group label {
+        display: block;
+        font-size: 10px;
+        font-weight: 750;
+        color: var(--ink-soft);
+        margin-bottom: 7px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .login-card .btn {
+        width: 100%;
+        min-height: 44px;
+        margin-top: 8px;
+      }
+      .login-foot {
+        text-align: center;
+        color: #9b8d80;
+        font-size: 10px;
+        margin-top: 22px;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(35, 25, 21, 0.55);
+        z-index: 50;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal {
+        width: min(760px, 100%);
+        max-height: 92vh;
+        overflow: auto;
+        background: var(--card);
+        border-radius: 20px;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+      }
+      .modal-head {
+        padding: 19px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      .modal-head h3 {
+        margin: 0;
+      }
+      .close-btn {
+        border: 0;
+        background: var(--paper);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        color: var(--ink);
+        font-size: 17px;
+      }
+      .modal-body {
+        padding: 22px;
+      }
+      .detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.9fr);
+        gap: 22px;
+      }
+      .preview-image {
+        width: 100%;
+        max-height: 350px;
+        object-fit: contain;
+        background: var(--paper);
+        border-radius: 13px;
+      }
+      .detail-label {
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--sage);
+        font-weight: 800;
+        margin: 15px 0 5px;
+      }
+      .detail-value {
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      .toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        z-index: 100;
+        max-width: min(390px, calc(100vw - 44px));
+        background: var(--brown);
+        color: white;
+        padding: 13px 17px;
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        font-size: 12px;
+        display: none;
+      }
+      .toast.show {
+        display: block;
+        animation: appear 0.2s ease;
+      }
+
+      @media (max-width: 1100px) {
+        .stats-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 820px) {
+        .sidebar {
+          position: fixed;
+          left: -265px;
+          transition: left 0.2s ease;
+          box-shadow: 10px 0 30px rgba(0, 0, 0, 0.12);
+        }
+        .sidebar.open {
+          left: 0;
+        }
+        .mobile-menu {
+          display: inline-flex;
+        }
+        .main {
+          padding: 22px 18px 40px;
+          width: 100%;
+        }
+        .overview-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .topbar {
+          align-items: flex-start;
+        }
+        .date-chip {
+          display: none;
+        }
+        .stats-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .stat-card {
+          padding: 15px;
+          min-height: 112px;
+        }
+        .stat-value {
+          font-size: 29px;
+        }
+        .page-intro {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .toolbar,
+        .toolbar-left,
+        .toolbar-right {
+          width: 100%;
+        }
+        .search-wrap,
+        .search-input {
+          width: 100%;
+        }
+        .toolbar-right select.field {
+          flex: 1;
+        }
+        .panel {
+          padding: 16px;
+        }
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+        .login-card {
+          padding: 25px;
+        }
+      }
+
+
+      :root {
+        color-scheme: dark;
+        --paper: #09070f;
+        --paper-deep: #15101d;
+        --card: #12101b;
+        --ink: #f4eff9;
+        --ink-soft: #a49bad;
+        --brown: #100c18;
+        --brown-2: #21152b;
+        --sage: #ef49d8;
+        --sage-light: #351b3b;
+        --line: rgba(220, 195, 235, 0.12);
+        --gold: #f2a9ed;
+        --red: #ff789b;
+        --red-light: rgba(255, 90, 139, 0.13);
+        --green: #78e3bd;
+        --green-light: rgba(89, 220, 174, 0.13);
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+        --radius: 17px;
+        --font:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+      html {
+        background: #09070f;
+      }
+      body {
+        color: var(--ink);
+        background:
+          radial-gradient(
+            ellipse at 4% 2%,
+            rgba(225, 55, 206, 0.18),
+            transparent 31%
+          ),
+          radial-gradient(
+            ellipse at 90% 0%,
+            rgba(103, 40, 132, 0.16),
+            transparent 28%
+          ),
+          linear-gradient(135deg, #09070f 0%, #0c0913 55%, #100a18 100%);
+        font-size: 13px;
+      }
+      .app-shell {
+        background: transparent;
+      }
+      .sidebar {
+        width: 236px;
+        flex-basis: 236px;
+        padding: 23px 15px 18px;
+        background: rgba(10, 8, 16, 0.94);
+        color: #f5edf8;
+        border-right: 1px solid rgba(226, 192, 239, 0.1);
+        box-shadow: 12px 0 45px rgba(0, 0, 0, 0.16);
+        backdrop-filter: blur(18px);
+      }
+      .brand {
+        border-bottom-color: var(--line);
+        padding: 4px 8px 24px;
+        gap: 11px;
+      }
+      .brand-mark {
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: linear-gradient(145deg, #ed52d7, #7e2fae);
+        color: white;
+        box-shadow: 0 0 22px rgba(227, 62, 207, 0.25);
+        font-family: var(--sans);
+        font-weight: 800;
+      }
+      .brand-name {
+        font-family: var(--sans);
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+      .brand-sub {
+        color: #a99db3;
+        letter-spacing: 0.16em;
+        font-size: 8px;
+      }
+      .nav-label {
+        color: #81758c;
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        padding: 25px 12px 10px;
+      }
+      .nav-list {
+        gap: 5px;
+      }
+      .nav-link {
+        color: #aaa0b5;
+        padding: 11px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        transition:
+          background 0.16s ease,
+          color 0.16s ease;
+      }
+      .nav-link:hover {
+        background: rgba(224, 65, 207, 0.1);
+        color: #fff;
+      }
+      .nav-link.active {
+        color: #fff;
+        font-weight: 700;
+        background: linear-gradient(
+          100deg,
+          #e943d1 0%,
+          #c92bc4 55%,
+          #9d37d5 100%
+        );
+        box-shadow: 0 5px 22px rgba(215, 48, 202, 0.25);
+      }
+      .nav-icon {
+        font-size: 15px;
+      }
+      .admin-mini {
+        border-top-color: var(--line);
+      }
+      .avatar {
+        background: linear-gradient(140deg, #ed53d6, #7735a9);
+        color: #fff;
+        font-family: var(--sans);
+        font-weight: 800;
+      }
+      .admin-name {
+        color: #f7effa;
+      }
+      .admin-role {
+        color: #92869e;
+      }
+      .main {
+        padding: 25px clamp(18px, 3vw, 44px) 48px;
+      }
+      .topbar {
+        margin-bottom: 30px;
+      }
+      .eyebrow,
+      .panel-kicker {
+        color: #ed65df;
+      }
+      .muted {
+        color: #9d93a8;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--sans);
+        color: #f7f1fa;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        font-size: clamp(27px, 3.2vw, 38px);
+        font-weight: 720;
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        font-size: 20px;
+        font-weight: 680;
+      }
+      h3 {
+        font-size: 16px;
+        font-weight: 680;
+      }
+      .page-intro {
+        margin-bottom: 22px;
+      }
+      .page-intro p {
+        color: #a59bad;
+        font-size: 12px;
+      }
+      .date-chip {
+        color: #c3b8cc;
+        background: rgba(25, 20, 34, 0.82);
+        border-color: var(--line);
+        border-radius: 10px;
+      }
+      .card {
+        background: linear-gradient(
+          145deg,
+          rgba(26, 21, 36, 0.96),
+          rgba(16, 13, 24, 0.98)
+        );
+        border: 1px solid rgba(211, 181, 230, 0.12);
+        border-radius: var(--radius);
+        box-shadow:
+          0 12px 34px rgba(0, 0, 0, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.025);
+      }
+      .stat-card {
+        min-height: 124px;
+        padding: 18px;
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-card::after {
+        content: "";
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        right: -35px;
+        bottom: -58px;
+        border-radius: 50%;
+        background: rgba(226, 61, 210, 0.1);
+        filter: blur(3px);
+        pointer-events: none;
+      }
+      .stat-label {
+        color: #b4aabd;
+        font-size: 11px;
+      }
+      .stat-icon {
+        background: rgba(221, 65, 207, 0.12);
+        color: #f06be0;
+        border-radius: 9px;
+      }
+      .stat-value {
+        color: #fff;
+        font-family: var(--sans);
+        font-size: 31px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+      .stat-note {
+        color: #8e8499;
+      }
+      .overview-grid {
+        grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.85fr);
+        gap: 16px;
+      }
+      .panel {
+        padding: 20px;
+      }
+      .panel-head {
+        margin-bottom: 15px;
+      }
+      .text-button {
+        color: #ee6bdf;
+      }
+      .text-button:hover {
+        color: #fff;
+      }
+      .recent-row,
+      .activity-item {
+        border-top-color: var(--line);
+      }
+      .thumb {
+        background: #241a2d;
+        border: 1px solid var(--line);
+      }
+      .row-title,
+      .table-title {
+        color: #f3edf7;
+      }
+      .row-sub,
+      .activity-copy small {
+        color: #9b91a5;
+      }
+      .status {
+        border: 1px solid transparent;
+      }
+      .status.pending {
+        background: rgba(242, 190, 91, 0.12);
+        color: #f2c879;
+        border-color: rgba(242, 190, 91, 0.18);
+      }
+      .status.approved {
+        background: var(--green-light);
+        color: #7be0bb;
+        border-color: rgba(120, 227, 189, 0.16);
+      }
+      .status.rejected {
+        background: var(--red-light);
+        color: #ff8da9;
+        border-color: rgba(255, 120, 155, 0.17);
+      }
+      .how-card {
+        background:
+          radial-gradient(
+            circle at 95% 5%,
+            rgba(246, 112, 226, 0.25),
+            transparent 38%
+          ),
+          linear-gradient(135deg, #35183d 0%, #21142d 58%, #171322 100%);
+        border: 1px solid rgba(235, 111, 223, 0.22);
+        box-shadow: var(--shadow);
+      }
+      .how-card .panel-kicker {
+        color: #f29ce9;
+      }
+      .how-card h3 {
+        color: white;
+        font-size: 21px;
+      }
+      .how-card p {
+        color: #c4b5cc;
+      }
+      .activity-dot {
+        background: #e84bd5;
+        box-shadow: 0 0 10px rgba(232, 75, 213, 0.5);
+      }
+      .toolbar {
+        margin-bottom: 16px;
+      }
+      .field {
+        background: #171321;
+        border-color: rgba(211, 181, 230, 0.15);
+        color: #f4edf8;
+        border-radius: 10px;
+        min-height: 41px;
+      }
+      .field::placeholder {
+        color: #81768c;
+      }
+      .field:focus {
+        border-color: #dc4acb;
+        box-shadow: 0 0 0 3px rgba(220, 74, 203, 0.13);
+      }
+      select.field {
+        color: #e8deed;
+      }
+      select.field option {
+        background: #171321;
+        color: #f4edf8;
+      }
+      .search-wrap span {
+        color: #a99ab5;
+      }
+      .btn {
+        border-radius: 10px;
+        font-size: 11px;
+      }
+      .btn-primary {
+        color: #fff;
+        background: linear-gradient(100deg, #e849d2, #bb36ce 65%, #923bd1);
+        box-shadow: 0 5px 18px rgba(213, 55, 203, 0.19);
+      }
+      .btn-primary:hover {
+        background: linear-gradient(100deg, #f05cdd, #cc42dc 65%, #a74be0);
+      }
+      .btn-soft {
+        background: rgba(221, 68, 207, 0.14);
+        color: #f18be6;
+      }
+      .btn-soft:hover {
+        background: rgba(221, 68, 207, 0.22);
+      }
+      .btn-danger {
+        background: rgba(255, 91, 137, 0.14);
+        color: #ff8eaa;
+      }
+      .btn-outline {
+        border: 1px solid rgba(211, 181, 230, 0.18);
+        background: #171321;
+        color: #c7bbd0;
+      }
+      .btn-outline:hover {
+        border-color: rgba(230, 85, 215, 0.5);
+        color: #fff;
+      }
+      .table-card {
+        background: #12101b;
+      }
+      table {
+        min-width: 700px;
+      }
+      th {
+        background: #1a1524;
+        color: #a99bb5;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        color: #dcd2e3;
+        border-top-color: var(--line);
+      }
+      tr:hover td {
+        background: rgba(226, 70, 210, 0.045);
+      }
+      .table-sub {
+        color: #958aa0;
+      }
+      .mini-btn {
+        background: #1a1524;
+        border-color: rgba(211, 181, 230, 0.16);
+        color: #c6b9d0;
+      }
+      .mini-btn:hover {
+        border-color: #df50d0;
+        color: #f28be7;
+      }
+      .empty {
+        color: #a59bad;
+      }
+      .empty strong {
+        color: #f4edf8;
+      }
+      .empty-icon {
+        color: #e65bd5;
+      }
+      .loading {
+        color: #a59bad;
+      }
+      .pagination-note {
+        color: #958aa0;
+        border-top-color: var(--line);
+      }
+      .notice {
+        border: 1px solid transparent;
+      }
+      .notice.info {
+        background: rgba(102, 145, 255, 0.1);
+        color: #a9c2ff;
+        border-color: rgba(102, 145, 255, 0.16);
+      }
+      .notice.warn {
+        background: rgba(242, 190, 91, 0.1);
+        color: #f0cb83;
+        border-color: rgba(242, 190, 91, 0.16);
+      }
+      .notice.error {
+        background: rgba(255, 91, 137, 0.11);
+        color: #ff9ab2;
+        border-color: rgba(255, 91, 137, 0.17);
+      }
+      .notice.success {
+        background: rgba(89, 220, 174, 0.1);
+        color: #8be8c6;
+        border-color: rgba(89, 220, 174, 0.16);
+      }
+      .login-screen {
+        background:
+          radial-gradient(
+            ellipse at 12% 8%,
+            rgba(224, 58, 207, 0.27),
+            transparent 34%
+          ),
+          radial-gradient(
+            ellipse at 90% 85%,
+            rgba(109, 48, 146, 0.18),
+            transparent 36%
+          ),
+          #09070f;
+      }
+      .login-card {
+        background: linear-gradient(
+          145deg,
+          rgba(27, 21, 37, 0.98),
+          rgba(15, 12, 22, 0.99)
+        );
+        border: 1px solid rgba(224, 170, 235, 0.16);
+        border-radius: 22px;
+        box-shadow:
+          0 25px 80px rgba(0, 0, 0, 0.48),
+          0 0 50px rgba(215, 56, 199, 0.07);
+      }
+      .login-brand .brand-mark {
+        background: linear-gradient(145deg, #ed52d7, #7e2fae);
+      }
+      .login-card h1 {
+        color: #fff;
+      }
+      .login-card > p {
+        color: #aaa0b4;
+      }
+      .form-group label {
+        color: #b8aabe;
+      }
+      .login-foot {
+        color: #81768d;
+      }
+      .modal-backdrop {
+        background: rgba(4, 3, 8, 0.78);
+        backdrop-filter: blur(7px);
+      }
+      .modal {
+        background: #15111f;
+        border: 1px solid rgba(220, 185, 235, 0.16);
+      }
+      .modal-head {
+        border-bottom-color: var(--line);
+      }
+      .close-btn {
+        background: #241b2d;
+        color: #f5edf8;
+      }
+      .preview-image {
+        background: #0d0a13;
+      }
+      .detail-label {
+        color: #ed69df;
+      }
+      .detail-value {
+        color: #e6ddea;
+      }
+      .toast {
+        background: linear-gradient(110deg, #35203e, #1c1528);
+        border: 1px solid rgba(235, 110, 222, 0.2);
+        color: #fff;
+      }
+      ::-webkit-scrollbar {
+        width: 9px;
+        height: 9px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0d0a13;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #392541;
+        border-radius: 99px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #74407b;
+      }
+      @media (max-width: 820px) {
+        .sidebar {
+          background: rgba(10, 8, 16, 0.98);
+          border-right: 1px solid rgba(226, 192, 239, 0.14);
+        }
+        .main {
+          padding: 22px 18px 40px;
+        }
+        .overview-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .stat-card {
+          min-height: 108px;
+        }
+        .stat-value {
+          font-size: 27px;
+        }
+        .panel {
+          padding: 16px;
+        }
+      }
+
+      :root {
+        --paper: #08070c;
+        --paper-deep: #111019;
+        --card: #12111a;
+        --ink: #f2eff7;
+        --ink-soft: #a29bad;
+        --brown: #0c0b12;
+        --brown-2: #1c1825;
+        --sage: #9276b5;
+        --sage-light: #282131;
+        --line: rgba(190, 170, 218, 0.13);
+        --gold: #c8ad83;
+        --red: #e58a9c;
+        --red-light: rgba(229, 138, 156, 0.12);
+        --green: #83c5a9;
+        --green-light: rgba(131, 197, 169, 0.12);
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+      }
+      html {
+        background: #08070c;
+      }
+      body {
+        background:
+          radial-gradient(
+            ellipse at 8% 0%,
+            rgba(105, 76, 139, 0.13),
+            transparent 32%
+          ),
+          radial-gradient(
+            ellipse at 92% 8%,
+            rgba(75, 57, 103, 0.11),
+            transparent 29%
+          ),
+          linear-gradient(135deg, #08070c 0%, #0c0a11 58%, #100d16 100%);
+      }
+      .sidebar {
+        background: rgba(9, 8, 13, 0.97);
+        border-right-color: rgba(190, 170, 218, 0.12);
+      }
+      .brand-mark {
+        display: none !important;
+      }
+      .brand {
+        gap: 0;
+      }
+      .login-brand {
+        gap: 0;
+      }
+      .brand-name {
+        letter-spacing: 0.14em;
+      }
+      .brand-sub {
+        color: #9b91a8;
+      }
+      .nav-link:hover {
+        background: rgba(145, 116, 181, 0.12);
+      }
+      .nav-link.active {
+        color: #f7f2fc;
+        background: linear-gradient(
+          105deg,
+          #66517f 0%,
+          #514064 58%,
+          #40334f 100%
+        );
+        box-shadow: 0 5px 22px rgba(92, 68, 120, 0.2);
+      }
+      .avatar {
+        background: linear-gradient(140deg, #80669f, #514064);
+        color: #fff;
+      }
+      .eyebrow,
+      .panel-kicker {
+        color: #aa91c8;
+      }
+      .text-button {
+        color: #b39acb;
+      }
+      .text-button:hover {
+        color: #eee5f8;
+      }
+      .card {
+        background: linear-gradient(
+          145deg,
+          rgba(25, 22, 33, 0.98),
+          rgba(15, 13, 21, 0.99)
+        );
+        border-color: rgba(190, 170, 218, 0.12);
+        box-shadow:
+          0 12px 34px rgba(0, 0, 0, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.025);
+      }
+      .stat-card::after {
+        background: rgba(143, 111, 178, 0.11);
+      }
+      .stat-icon {
+        background: rgba(145, 116, 181, 0.14);
+        color: #b69bce;
+      }
+      .activity-dot {
+        background: #9276b5;
+        box-shadow: 0 0 10px rgba(146, 118, 181, 0.35);
+      }
+      .how-card {
+        background:
+          radial-gradient(
+            circle at 95% 5%,
+            rgba(153, 125, 187, 0.17),
+            transparent 39%
+          ),
+          linear-gradient(135deg, #30253d 0%, #211a2b 58%, #17131e 100%);
+        border-color: rgba(177, 150, 207, 0.19);
+      }
+      .how-card .panel-kicker {
+        color: #c1acd8;
+      }
+      .field {
+        background: #17141f;
+        border-color: rgba(190, 170, 218, 0.16);
+      }
+      .field:focus {
+        border-color: #9276b5;
+        box-shadow: 0 0 0 3px rgba(146, 118, 181, 0.14);
+      }
+      .btn-primary {
+        color: #fff;
+        background: linear-gradient(
+          105deg,
+          #786092 0%,
+          #66517f 58%,
+          #514064 100%
+        );
+        box-shadow: 0 5px 18px rgba(100, 77, 129, 0.22);
+      }
+      .btn-primary:hover {
+        background: linear-gradient(
+          105deg,
+          #896fa5 0%,
+          #735b8e 58%,
+          #604b75 100%
+        );
+      }
+      .btn-soft {
+        background: rgba(145, 116, 181, 0.15);
+        color: #c0a9d9;
+      }
+      .btn-soft:hover {
+        background: rgba(145, 116, 181, 0.23);
+      }
+      .btn-outline {
+        border-color: rgba(190, 170, 218, 0.18);
+        background: #17141f;
+      }
+      .btn-outline:hover {
+        border-color: rgba(170, 143, 200, 0.55);
+      }
+      .mini-btn:hover {
+        border-color: #9276b5;
+        color: #c0a9d9;
+      }
+      .empty-icon {
+        color: #a68bc4;
+      }
+      .detail-label {
+        color: #b39acb;
+      }
+      .login-screen {
+        background:
+          radial-gradient(
+            ellipse at 12% 8%,
+            rgba(111, 83, 145, 0.2),
+            transparent 35%
+          ),
+          radial-gradient(
+            ellipse at 90% 85%,
+            rgba(75, 57, 103, 0.14),
+            transparent 36%
+          ),
+          #08070c;
+      }
+      .login-card {
+        background: linear-gradient(
+          145deg,
+          rgba(25, 22, 33, 0.99),
+          rgba(14, 12, 19, 0.99)
+        );
+        border-color: rgba(190, 170, 218, 0.16);
+        box-shadow:
+          0 25px 80px rgba(0, 0, 0, 0.5),
+          0 0 50px rgba(111, 83, 145, 0.08);
+      }
+      .modal {
+        background: #15121d;
+        border-color: rgba(190, 170, 218, 0.16);
+      }
+      .close-btn {
+        background: #282131;
+      }
+      .toast {
+        background: linear-gradient(110deg, #30253d, #1b1625);
+        border-color: rgba(177, 150, 207, 0.2);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #40334f;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #66517f;
+      }
+
+      :root {
+        --paper: #07050b;
+        --paper-deep: #100a17;
+        --card: #100c17;
+        --ink: #f7f2fb;
+        --ink-soft: #aaa0b6;
+        --brown: #0b0711;
+        --brown-2: #21112d;
+        --sage: #a56bc5;
+        --sage-light: #2b1938;
+        --line: rgba(183, 132, 218, 0.17);
+        --gold: #c9a5dc;
+        --shadow: 0 20px 55px rgba(0, 0, 0, 0.42);
+      }
+      html {
+        background: #07050b;
+      }
+      body {
+        background:
+          radial-gradient(
+            ellipse at 50% 0%,
+            rgba(91, 18, 130, 0.34),
+            transparent 38%
+          ),
+          radial-gradient(
+            ellipse at 0% 48%,
+            rgba(75, 16, 112, 0.24),
+            transparent 34%
+          ),
+          radial-gradient(
+            ellipse at 100% 78%,
+            rgba(91, 24, 130, 0.2),
+            transparent 32%
+          ),
+          linear-gradient(135deg, #07050b 0%, #0b0711 48%, #100817 100%);
+        background-attachment: fixed;
+      }
+      .sidebar {
+        background: linear-gradient(
+          180deg,
+          rgba(13, 7, 19, 0.98),
+          rgba(8, 6, 12, 0.99)
+        );
+        border-right: 1px solid rgba(164, 91, 205, 0.19);
+        box-shadow:
+          14px 0 55px rgba(0, 0, 0, 0.32),
+          1px 0 28px rgba(94, 25, 132, 0.08);
+      }
+      .brand-mark {
+        display: none !important;
+      }
+      .brand,
+      .login-brand {
+        gap: 0;
+      }
+      .brand {
+        border-bottom-color: rgba(183, 132, 218, 0.16);
+      }
+      .brand-name {
+        letter-spacing: 0.16em;
+      }
+      .brand-sub {
+        color: #a99ab8;
+      }
+      .nav-label {
+        color: #9276a7;
+      }
+      .nav-link {
+        color: #b8acc4;
+      }
+      .nav-link:hover {
+        background: rgba(128, 55, 169, 0.17);
+        color: #fff;
+      }
+      .nav-link.active {
+        color: #fff;
+        background: linear-gradient(
+          105deg,
+          #7625a2 0%,
+          #602080 48%,
+          #43205f 100%
+        );
+        box-shadow:
+          0 7px 24px rgba(105, 34, 146, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      }
+      .avatar {
+        background: linear-gradient(145deg, #8b43b4, #45205f);
+        box-shadow: 0 0 20px rgba(133, 54, 177, 0.22);
+      }
+      .eyebrow,
+      .panel-kicker {
+        color: #bd8bda;
+      }
+      .text-button {
+        color: #c095dc;
+      }
+      .text-button:hover {
+        color: #f5eaff;
+      }
+      .date-chip {
+        background: rgba(17, 11, 25, 0.86);
+        border-color: rgba(183, 132, 218, 0.19);
+        color: #c7b8d2;
+        box-shadow: 0 5px 22px rgba(0, 0, 0, 0.18);
+      }
+      .card {
+        background: linear-gradient(
+          145deg,
+          rgba(23, 15, 31, 0.97),
+          rgba(12, 9, 17, 0.99)
+        );
+        border: 1px solid rgba(176, 117, 211, 0.18);
+        box-shadow:
+          0 16px 42px rgba(0, 0, 0, 0.31),
+          inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      }
+      .stat-card::after {
+        background: rgba(125, 48, 166, 0.2);
+        filter: blur(14px);
+      }
+      .stat-icon {
+        color: #d1a4e8;
+        background: linear-gradient(
+          145deg,
+          rgba(111, 42, 151, 0.28),
+          rgba(62, 29, 85, 0.2)
+        );
+        border: 1px solid rgba(179, 116, 215, 0.15);
+      }
+      .stat-value {
+        text-shadow: 0 0 24px rgba(166, 92, 204, 0.12);
+      }
+      .how-card {
+        background:
+          radial-gradient(
+            ellipse at 100% 0%,
+            rgba(145, 55, 190, 0.32),
+            transparent 43%
+          ),
+          radial-gradient(
+            ellipse at 0% 100%,
+            rgba(80, 30, 115, 0.2),
+            transparent 48%
+          ),
+          linear-gradient(135deg, #291338 0%, #1b1027 55%, #100c19 100%);
+        border: 1px solid rgba(185, 119, 220, 0.27);
+        box-shadow:
+          0 18px 48px rgba(0, 0, 0, 0.34),
+          0 0 36px rgba(105, 35, 143, 0.12);
+      }
+      .how-card .panel-kicker {
+        color: #d0a5e8;
+      }
+      .activity-dot {
+        background: #a45acb;
+        box-shadow: 0 0 12px rgba(164, 90, 203, 0.48);
+      }
+      .field {
+        background: #130d1b;
+        border-color: rgba(177, 119, 211, 0.2);
+        color: #f5eff9;
+      }
+      .field:focus {
+        border-color: #9c5bc0;
+        box-shadow:
+          0 0 0 3px rgba(137, 65, 177, 0.17),
+          0 0 20px rgba(111, 42, 151, 0.1);
+      }
+      select.field option {
+        background: #130d1b;
+      }
+      .btn-primary {
+        color: #fff;
+        background: linear-gradient(
+          105deg,
+          #852bb0 0%,
+          #6e2696 52%,
+          #51216f 100%
+        );
+        border: 1px solid rgba(213, 164, 239, 0.16);
+        box-shadow:
+          0 7px 22px rgba(111, 36, 151, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      }
+      .btn-primary:hover {
+        background: linear-gradient(
+          105deg,
+          #963ac0 0%,
+          #7c30a5 52%,
+          #60257f 100%
+        );
+        box-shadow:
+          0 9px 28px rgba(127, 43, 169, 0.34),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+      .btn-soft {
+        background: rgba(126, 57, 164, 0.19);
+        color: #d4afe9;
+      }
+      .btn-soft:hover {
+        background: rgba(143, 68, 183, 0.27);
+      }
+      .btn-outline {
+        border-color: rgba(177, 119, 211, 0.22);
+        background: rgba(19, 13, 27, 0.92);
+        color: #d0c2da;
+      }
+      .btn-outline:hover {
+        border-color: rgba(190, 126, 225, 0.58);
+        color: #fff;
+      }
+      .table-card {
+        background: rgba(13, 10, 18, 0.96);
+      }
+      th {
+        background: #1a1023;
+        color: #bda9cb;
+      }
+      td {
+        color: #e3d9eb;
+      }
+      tr:hover td {
+        background: rgba(116, 45, 153, 0.09);
+      }
+      .mini-btn {
+        background: #1a1123;
+        border-color: rgba(177, 119, 211, 0.19);
+      }
+      .mini-btn:hover {
+        border-color: #a15fc5;
+        color: #d7b5eb;
+      }
+      .empty-icon {
+        color: #b17bd0;
+      }
+      .login-screen {
+        background:
+          radial-gradient(
+            ellipse at 50% 8%,
+            rgba(103, 25, 145, 0.35),
+            transparent 39%
+          ),
+          radial-gradient(
+            ellipse at 90% 90%,
+            rgba(76, 27, 109, 0.22),
+            transparent 38%
+          ),
+          #07050b;
+      }
+      .login-card {
+        background:
+          radial-gradient(
+            ellipse at 100% 0%,
+            rgba(103, 37, 139, 0.16),
+            transparent 42%
+          ),
+          linear-gradient(145deg, rgba(24, 15, 33, 0.99), rgba(11, 8, 16, 0.99));
+        border-color: rgba(183, 132, 218, 0.23);
+        box-shadow:
+          0 28px 90px rgba(0, 0, 0, 0.58),
+          0 0 70px rgba(99, 29, 137, 0.15);
+      }
+      .modal {
+        background: #150e1d;
+        border-color: rgba(183, 132, 218, 0.22);
+      }
+      .close-btn {
+        background: #2a1b37;
+      }
+      .toast {
+        background: linear-gradient(110deg, #3b1b50, #1b1126);
+        border-color: rgba(190, 126, 225, 0.25);
+      }
+      ::-webkit-scrollbar-track {
+        background: #0b0711;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #48275d;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #75439a;
+      }
+      @media (max-width: 820px) {
+        .sidebar {
+          background: linear-gradient(
+            180deg,
+            rgba(13, 7, 19, 0.99),
+            rgba(8, 6, 12, 0.99)
+          );
+          border-right-color: rgba(164, 91, 205, 0.22);
+        }
+      }
+    </style>
+  </head>
+  <body>
+
+    <section id="loginScreen" class="login-screen">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="brand-mark">Be<br />Her</div>
+          <div>
+            <div
+              class="brand-name"
+              style="
+                font-family: var(--font);
+                font-size: 23px;
+                letter-spacing: 0.08em;
+              "
+            >
+              ALAALA
+            </div>
+            <span class="brand-sub" style="color: var(--ink-soft)"
+              >Stories of Our Roots</span
+            >
+          </div>
+        </div>
+        <div class="eyebrow">Administrative access</div>
+        <h1>Welcome back.</h1>
+        <p>
+          Sign in with an authorized ALAALA administrator account to manage
+          community submissions.
+        </p>
+        <div id="loginNotice" class="notice error hidden" role="alert"></div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginEmail">Email address</label>
+            <input
+              class="field"
+              id="loginEmail"
+              type="email"
+              autocomplete="username"
+              required
+              placeholder="admin@example.com"
+            />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input
+              class="field"
+              id="loginPassword"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Enter your password"
+            />
+          </div>
+          <button class="btn btn-primary" id="loginButton" type="submit">
+            Sign in to dashboard <span>→</span>
+          </button>
+        </form>
+        <div class="login-foot">ALAALA · Stories worth keeping</div>
+      </div>
+    </section>
+
+    <div id="appShell" class="app-shell hidden">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark">Be<br />Her</div>
+          <div>
+            <div class="brand-name">ALAALA</div>
+            <span class="brand-sub">Stories of Our Roots</span>
+          </div>
+        </div>
+        <div class="nav-label">Workspace</div>
+        <nav class="nav-list" aria-label="Main navigation">
+          <button class="nav-link active" data-page="overview">
+            <span class="nav-icon">⌂</span> Overview
+          </button>
+          <button class="nav-link" data-page="submissions">
+            <span class="nav-icon">▤</span> Submissions
+          </button>
+          <button class="nav-link" data-page="users">
+            <span class="nav-icon">♙</span> User management
+          </button>
+          <button class="nav-link" data-page="activity">
+            <span class="nav-icon">◷</span> Activity & notices
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="nav-label">Account</div>
+          <button class="nav-link" id="logoutButton">
+            <span class="nav-icon">↪</span> Log out
+          </button>
+          <div class="admin-mini">
+            <div class="avatar" id="adminAvatar">A</div>
+            <div>
+              <div class="admin-name" id="adminName">Administrator</div>
+              <div class="admin-role">Authorized admin</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button
+              class="btn btn-outline mobile-menu"
+              id="mobileMenu"
+              aria-label="Open navigation"
+            >
+              ☰
+            </button>
+            <div>
+              <div class="eyebrow">ALAALA / ADMINISTRATION</div>
+              <div class="muted" style="font-size: 11px; margin-top: 5px">
+                Preserving stories, one memory at a time.
+              </div>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="date-chip" id="todayDate"></div>
+          </div>
+        </header>
+
+        <section class="page active" id="page-overview">
+          <div class="page-intro">
+            <div>
+              <div class="eyebrow">Your workspace</div>
+              <h1>Good day.</h1>
+              <p>
+                Here is what is happening across your ALAALA community archive.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="overviewRefresh">
+              ↻ Refresh data
+            </button>
+          </div>
+          <div id="overviewNotice"></div>
+          <div class="grid stats-grid">
+            <article class="card stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Registered users</span
+                ><span class="stat-icon">♙</span>
+              </div>
+              <div class="stat-value" id="statUsers">—</div>
+              <div class="stat-note">From secure admin endpoint</div>
+            </article>
+            <article class="card stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Total submissions</span
+                ><span class="stat-icon">▤</span>
+              </div>
+              <div class="stat-value" id="statTotal">—</div>
+              <div class="stat-note">All community entries</div>
+            </article>
+            <article class="card stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Pending review</span
+                ><span class="stat-icon">◷</span>
+              </div>
+              <div class="stat-value" id="statPending">—</div>
+              <div class="stat-note">Awaiting an admin decision</div>
+            </article>
+            <article class="card stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Approved</span
+                ><span class="stat-icon">✓</span>
+              </div>
+              <div class="stat-value" id="statApproved">—</div>
+              <div class="stat-note">Approved archive entries</div>
+            </article>
+            <article class="card stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Rejected</span
+                ><span class="stat-icon">×</span>
+              </div>
+              <div class="stat-value" id="statRejected">—</div>
+              <div class="stat-note">Not approved for sharing</div>
+            </article>
+          </div>
+          <div class="grid overview-grid">
+            <section class="card panel">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-kicker">The latest stories</div>
+                  <h2>Recent submissions</h2>
+                </div>
+                <button class="text-button" id="viewAllSubmissions">
+                  View all →
+                </button>
+              </div>
+              <div id="recentSubmissions" class="recent-list">
+                <div class="loading">Loading recent submissions…</div>
+              </div>
+            </section>
+            <div>
+              <section class="how-card">
+                <div class="panel-kicker">A gentle reminder</div>
+                <h3>Every memory deserves thoughtful care.</h3>
+                <p>
+                  Review each community submission and confirm its sharing
+                  consent before approving it for the public gallery.
+                </p>
+              </section>
+              <section class="card panel activity-card">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-kicker">What's happening</div>
+                    <h3 style="margin: 0">Recent activity</h3>
+                  </div>
+                  <button class="text-button" id="viewActivity">
+                    See more →
+                  </button>
+                </div>
+                <div id="overviewActivity" class="activity-list">
+                  <div class="loading">Loading activity…</div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-submissions">
+          <div class="page-intro">
+            <div>
+              <div class="eyebrow">Community archive</div>
+              <h1>Submissions</h1>
+              <p>
+                Review photographs and stories shared by the ALAALA community.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="submissionsRefresh">
+              ↻ Refresh
+            </button>
+          </div>
+          <div id="submissionNotice"></div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <span>⌕</span
+                ><input
+                  class="field search-input"
+                  id="submissionSearch"
+                  type="search"
+                  placeholder="Search by title…"
+                />
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <select
+                class="field"
+                id="statusFilter"
+                aria-label="Filter submissions by status"
+              >
+                <option value="all">All submissions</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Submission</th>
+                    <th>Submitter</th>
+                    <th>Date submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="submissionRows">
+                  <tr>
+                    <td colspan="5" class="loading">Loading submissions…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pagination-note" id="submissionCount">—</div>
+          </div>
+        </section>
+
+        <section class="page" id="page-users">
+          <div class="page-intro">
+            <div>
+              <div class="eyebrow">Community accounts</div>
+              <h1>User management</h1>
+              <p>
+                Registered account information is retrieved through a protected
+                server-side endpoint.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="usersRefresh">↻ Refresh</button>
+          </div>
+          <div class="notice info">
+            User accounts are retrieved securely through the ALAALA
+            administrator endpoint.
+          </div>
+          <div id="usersNotice"></div>
+          <div class="toolbar">
+            <div class="search-wrap">
+              <span>⌕</span
+              ><input
+                class="field search-input"
+                id="userSearch"
+                type="search"
+                placeholder="Search name or email…"
+              />
+            </div>
+          </div>
+          <div class="card table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Full name</th>
+                    <th>Email address</th>
+                    <th>Registered</th>
+                    <th>Last sign-in</th>
+                    <th>Email confirmed</th>
+                  </tr>
+                </thead>
+                <tbody id="userRows">
+                  <tr>
+                    <td colspan="5" class="loading">
+                      Loading registered users...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pagination-note" id="userCount">
+              Registered user records
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="page-activity">
+          <div class="page-intro">
+            <div>
+              <div class="eyebrow">Archive timeline</div>
+              <h1>Activity & notices</h1>
+              <p>
+                Track community submissions and administrator actions recorded
+                by the database.
+              </p>
+            </div>
+            <button class="btn btn-primary" id="activityRefresh">
+              ↻ Refresh
+            </button>
+          </div>
+
+          <div id="auditNotice"></div>
+
+          <div class="card panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-kicker">From admin_audit_logs</div>
+                <h2>Recent archive activity</h2>
+              </div>
+            </div>
+
+            <div id="activityFeed" class="activity-list">
+              <div class="loading">Loading activity…</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div
+      class="modal-backdrop"
+      id="detailModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="modalTitle">Submission details</h3>
+          <button class="close-btn" id="modalClose" aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div class="modal-body" id="modalContent"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+
+      const CONFIG = {
+        supabaseUrl: "https://xuiqyhhrdjdhcvisrgkk.supabase.co",
+        supabasePublishableKey:
+          "sb_publishable_HTk1wtVQL2NbYoetITN1DQ_sy10scjN",
+        submissionsTable: "community_submissions",
+        storageBucket: "alaala-archive-images",
+        signedUrlSeconds: 300,
+        submissionsLimit: 500,
+  
+        adminStatsEndpoint:
+          "https://xuiqyhhrdjdhcvisrgkk.supabase.co/functions/v1/admin-stats",
+        adminUsersEndpoint:
+          "https://xuiqyhhrdjdhcvisrgkk.supabase.co/functions/v1/admin-users",
+      };
+
+      const state = {
+        supabase: null,
+        session: null,
+        user: null,
+        submissions: [],
+        users: [],
+        currentSubmission: null,
+        signedUrls: new Map(),
+        toastTimer: null,
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (ch) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[ch],
+        );
+      }
+      function formatDate(value, withTime = false) {
+        if (!value) return "—";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "—";
+        return new Intl.DateTimeFormat(
+          undefined,
+          withTime
+            ? { dateStyle: "medium", timeStyle: "short" }
+            : { dateStyle: "medium" },
+        ).format(date);
+      }
+      function initials(value) {
+        const text = String(value || "Admin").trim();
+        return (
+          text
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join("")
+            .toUpperCase() || "A"
+        );
+      }
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(
+          () => toast.classList.remove("show"),
+          3600,
+        );
+      }
+      function showNotice(target, message, type = "info") {
+        const el = $(target);
+        if (!el) return;
+        el.innerHTML = `<div class="notice ${type}" role="status">${escapeHtml(message)}</div>`;
+      }
+      function clearNotice(target) {
+        const el = $(target);
+        if (el) el.innerHTML = "";
+      }
+      function setBusy(button, busy, label = "Please wait…") {
+        if (!button) return;
+        if (busy) {
+          button.dataset.originalText = button.innerHTML;
+          button.disabled = true;
+          button.textContent = label;
+        } else {
+          button.disabled = false;
+          if (button.dataset.originalText)
+            button.innerHTML = button.dataset.originalText;
+        }
+      }
+      function statusBadge(status) {
+        const safe = ["pending", "approved", "rejected"].includes(
+          String(status).toLowerCase(),
+        )
+          ? String(status).toLowerCase()
+          : "pending";
+        return `<span class="status ${safe}">${safe}</span>`;
+      }
+
+      function initSupabase() {
+        if (!window.supabase?.createClient)
+          throw new Error(
+            "Supabase SDK did not load. Check your internet connection.",
+          );
+        if (
+          !CONFIG.supabasePublishableKey ||
+          CONFIG.supabasePublishableKey.includes("PASTE_")
+        ) {
+          throw new Error(
+            "Add the existing Supabase publishable key to CONFIG.supabasePublishableKey before signing in.",
+          );
+        }
+        state.supabase = window.supabase.createClient(
+          CONFIG.supabaseUrl,
+          CONFIG.supabasePublishableKey,
+          {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true,
+            },
+          },
+        );
+      }
+
+      function isAdmin(user) {
+        return user?.app_metadata?.role === "admin";
+      }
+      function showLogin(message = "") {
+        $("#appShell").classList.add("hidden");
+        $("#loginScreen").classList.remove("hidden");
+        if (message) {
+          $("#loginNotice").textContent = message;
+          $("#loginNotice").classList.remove("hidden");
+        }
+      }
+      function showApp(user) {
+        state.user = user;
+        $("#loginScreen").classList.add("hidden");
+        $("#appShell").classList.remove("hidden");
+        const displayName =
+          user.user_metadata?.full_name ||
+          user.user_metadata?.name ||
+          user.email ||
+          "Administrator";
+        $("#adminName").textContent = displayName;
+        $("#adminAvatar").textContent = initials(displayName);
+        $("#todayDate").textContent = new Intl.DateTimeFormat(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }).format(new Date());
+      }
+
+      async function verifySession(session) {
+        if (!session?.user) {
+          state.session = null;
+          state.user = null;
+          showLogin();
+          return;
+        }
+        // Refresh user from Auth instead of trusting stale client-side profile data.
+        const { data, error } = await state.supabase.auth.getUser();
+        if (error || !data?.user || !isAdmin(data.user)) {
+          state.session = null;
+          state.user = null;
+          await state.supabase.auth.signOut();
+          showLogin(
+            "This account does not have the required administrator role.",
+          );
+          return;
+        }
+        state.session = session;
+        showApp(data.user);
+        await loadOverview();
+      }
+
+      async function login(event) {
+        event.preventDefault();
+        const button = $("#loginButton");
+        const email = $("#loginEmail").value.trim();
+        const password = $("#loginPassword").value;
+        $("#loginNotice").classList.add("hidden");
+        setBusy(button, true, "Signing in…");
+        try {
+          const { data, error } = await state.supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+          if (error) throw error;
+          if (!isAdmin(data.user)) {
+            await state.supabase.auth.signOut();
+            throw new Error(
+              "Access denied. This account is not assigned the admin role.",
+            );
+          }
+          await verifySession(data.session);
+        } catch (error) {
+          $("#loginNotice").textContent = error.message || "Unable to sign in.";
+          $("#loginNotice").classList.remove("hidden");
+        } finally {
+          setBusy(button, false);
+        }
+      }
+
+      async function logout() {
+        if (!state.supabase) return;
+        const { error } = await state.supabase.auth.signOut();
+        if (error) showToast("Logout error: " + error.message);
+        state.session = null;
+        state.user = null;
+        showLogin();
+      }
+
+      async function apiFetch(path, options = {}) {
+        if (!state.session?.access_token)
+          throw new Error(
+            "Your admin session has expired. Please sign in again.",
+          );
+        const response = await fetch(path, {
+          ...options,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${state.session.access_token}`,
+            ...(options.headers || {}),
+          },
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok)
+          throw new Error(
+            body.error ||
+              body.message ||
+              `Server request failed (${response.status}).`,
+          );
+        return body;
+      }
+
+      async function countByStatus(status) {
+        let query = state.supabase
+          .from(CONFIG.submissionsTable)
+          .select("id", { count: "exact", head: true });
+        if (status) query = query.eq("status", status);
+        const { count, error } = await query;
+        if (error) throw error;
+        return count ?? 0;
+      }
+
+      async function loadOverview() {
+        const ids = [
+          "#statUsers",
+          "#statTotal",
+          "#statPending",
+          "#statApproved",
+          "#statRejected",
+        ];
+        ids.forEach((id) => ($(id).textContent = "…"));
+        try {
+          const [pending, approved, rejected, total, recent] =
+            await Promise.all([
+              countByStatus("pending"),
+              countByStatus("approved"),
+              countByStatus("rejected"),
+              countByStatus(null),
+              state.supabase
+                .from(CONFIG.submissionsTable)
+                .select(
+                  "id,title,description,user_id,status,created_at,image_path,sharing_consent,reviewed_at",
+                )
+                .order("created_at", { ascending: false })
+                .limit(6),
+            ]);
+          if (recent.error) throw recent.error;
+          $("#statTotal").textContent = total.toLocaleString();
+          $("#statPending").textContent = pending.toLocaleString();
+          $("#statApproved").textContent = approved.toLocaleString();
+          $("#statRejected").textContent = rejected.toLocaleString();
+          renderRecent(recent.data || []);
+          renderActivity(recent.data || [], "#overviewActivity");
+          try {
+            const stats = await apiFetch(CONFIG.adminStatsEndpoint);
+            if (typeof stats.total_users !== "number")
+              throw new Error("Expected total_users number in stats response.");
+            $("#statUsers").textContent = stats.total_users.toLocaleString();
+            clearNotice("#overviewNotice");
+          } catch (endpointError) {
+            $("#statUsers").textContent = "—";
+            showNotice(
+              "#overviewNotice",
+              `Registered-user count unavailable: ${endpointError.message} Implement ${CONFIG.adminStatsEndpoint} to return { "total_users": 123 }.`,
+              "warn",
+            );
+          }
+        } catch (error) {
+          ids.slice(1).forEach((id) => ($(id).textContent = "—"));
+          showNotice(
+            "#overviewNotice",
+            "Could not load dashboard statistics: " + error.message,
+            "error",
+          );
+        }
+      }
+
+      async function getSignedImageUrl(path) {
+        if (!path) return "";
+        if (state.signedUrls.has(path)) return state.signedUrls.get(path);
+        const { data, error } = await state.supabase.storage
+          .from(CONFIG.storageBucket)
+          .createSignedUrl(path, CONFIG.signedUrlSeconds);
+        if (error) throw error;
+        state.signedUrls.set(path, data.signedUrl);
+        return data.signedUrl;
+      }
+
+      async function hydrateImage(path, imgElement) {
+        if (!path || !imgElement) return;
+        try {
+          const url = await getSignedImageUrl(path);
+          imgElement.src = url;
+        } catch (error) {
+          imgElement.alt = "Image unavailable: " + error.message;
+        }
+      }
+
+      async function loadSubmissions() {
+        $("#submissionRows").innerHTML =
+          `<tr><td colspan="5" class="loading">Loading submissions…</td></tr>`;
+        try {
+          const { data, error } = await state.supabase
+            .from(CONFIG.submissionsTable)
+            .select(
+              "id,user_id,title,description,image_path,status,sharing_consent,created_at,reviewed_at",
+            )
+            .order("created_at", { ascending: false })
+            .limit(CONFIG.submissionsLimit);
+          if (error) throw error;
+          state.submissions = data || [];
+          renderSubmissionTable();
+          clearNotice("#submissionNotice");
+        } catch (error) {
+          $("#submissionRows").innerHTML =
+            `<tr><td colspan="5" class="empty">Could not load submissions.</td></tr>`;
+          showNotice(
+            "#submissionNotice",
+            "Submission query failed: " +
+              error.message +
+              " Check the table name and admin SELECT RLS policy.",
+            "error",
+          );
+        }
+      }
+
+      function renderSubmissionTable() {
+        const search = $("#submissionSearch").value.trim().toLowerCase();
+        const status = $("#statusFilter").value;
+        const filtered = state.submissions.filter((item) => {
+          const titleMatch = (item.title || "").toLowerCase().includes(search);
+          return titleMatch && (status === "all" || item.status === status);
+        });
+        $("#submissionCount").textContent =
+          `Showing ${filtered.length} of ${state.submissions.length} loaded submissions`;
+        if (!filtered.length) {
+          $("#submissionRows").innerHTML =
+            `<tr><td colspan="5"><div class="empty"><div class="empty-icon">✳</div><strong>No stories found</strong>Try another search or status filter.</div></td></tr>`;
+          return;
+        }
+        $("#submissionRows").innerHTML = filtered
+          .map(
+            (item) => `
+        <tr>
+          <td><div class="table-title">${escapeHtml(item.title || "Untitled submission")}</div><div class="table-sub">${escapeHtml(item.description || "No description provided")}</div></td>
+          <td>${escapeHtml(item.user_id || "Not provided")}</td>
+          <td>${escapeHtml(formatDate(item.created_at))}</td>
+          <td>${statusBadge(item.status)}</td>
+          <td><div class="table-actions"><button class="mini-btn" data-action="view" data-id="${escapeHtml(item.id)}">Review</button></div></td>
+        </tr>`,
+          )
+          .join("");
+      }
+
+      function renderRecent(items) {
+        if (!items.length) {
+          $("#recentSubmissions").innerHTML =
+            `<div class="empty"><strong>No submissions yet</strong>New community stories will appear here.</div>`;
+          return;
+        }
+        $("#recentSubmissions").innerHTML = items
+          .map(
+            (item) => `
+        <div class="recent-row">
+          <div class="thumb" id="recent-thumb-${escapeHtml(item.id)}"></div>
+          <div><div class="row-title">${escapeHtml(item.title || "Untitled submission")}</div><div class="row-sub">${escapeHtml(formatDate(item.created_at))}</div></div>
+          ${statusBadge(item.status)}
+        </div>`,
+          )
+          .join("");
+        items.forEach((item) => {
+          if (!item.image_path) return;
+          const holder = document.getElementById(`recent-thumb-${item.id}`);
+          if (holder)
+            getSignedImageUrl(item.image_path)
+              .then((url) => {
+                holder.innerHTML = `<img class="thumb" alt="Submission photograph" src="${escapeHtml(url)}">`;
+              })
+              .catch(() => {
+                holder.textContent = "▧";
+                holder.style.display = "grid";
+                holder.style.placeItems = "center";
+                holder.style.color = "var(--ink-soft)";
+              });
+        });
+      }
+
+      function renderActivity(items, target) {
+        const el = $(target);
+        if (!items.length) {
+          el.innerHTML = `<div class="empty"><strong>No recent activity</strong>There are no submission records to display.</div>`;
+          return;
+        }
+        const events = [];
+        items.forEach((item) => {
+          events.push({
+            date: item.created_at,
+            title: `New submission: ${item.title || "Untitled"}`,
+            detail: `Submitted by ${item.user_id || "an ALAALA member"}.`,
+          });
+          if (item.status === "approved" || item.status === "rejected") {
+            events.push({
+              date: item.reviewed_at || item.created_at,
+              title: `${item.status === "approved" ? "Approved" : "Rejected"}: ${item.title || "Untitled"}`,
+              detail: "Current status from the submission record.",
+            });
+          }
+        });
+        events.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+        el.innerHTML = events
+          .slice(0, 8)
+          .map(
+            (event) => `
+        <div class="activity-item"><span class="activity-dot"></span><div class="activity-copy">${escapeHtml(event.title)}<small>${escapeHtml(event.detail)} · ${escapeHtml(formatDate(event.date, true))}</small></div></div>`,
+          )
+          .join("");
+      }
+
+      async function openSubmission(id) {
+        const item = state.submissions.find(
+          (row) => String(row.id) === String(id),
+        );
+        if (!item) {
+          showToast("Submission not found. Refresh the list.");
+          return;
+        }
+        state.currentSubmission = item;
+        $("#modalTitle").textContent = item.title || "Submission details";
+        $("#modalContent").innerHTML = `
+        <div class="detail-grid">
+          <div id="modalImageArea"><div class="loading">Loading private photograph…</div></div>
+          <div>
+            <div class="detail-label">Submission title</div><div class="detail-value">${escapeHtml(item.title || "Untitled submission")}</div>
+            <div class="detail-label">Description</div><div class="detail-value">${escapeHtml(item.description || "No description provided.")}</div>
+            <div class="detail-label">Submitter user ID</div><div class="detail-value">${escapeHtml(item.user_id || "Not available")}</div>
+            <div class="detail-label">Submitted</div><div class="detail-value">${escapeHtml(formatDate(item.created_at, true))}</div>
+            <div class="detail-label">Sharing consent</div><div class="detail-value">${item.sharing_consent === true ? "Given" : item.sharing_consent === false ? "Not given" : "Not recorded"}</div>
+            <div class="detail-label">Current status</div><div class="detail-value">${statusBadge(item.status)}</div>
+            <div class="detail-label">Reviewed at</div><div class="detail-value">${escapeHtml(formatDate(item.reviewed_at, true))}</div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-soft" id="approveButton" ${item.status === "approved" ? "disabled" : ""}>✓ Approve</button>
+          <button class="btn btn-danger" id="rejectButton" ${item.status === "rejected" ? "disabled" : ""}>× Reject</button>
+          <button class="btn btn-outline" id="modalDone">Close</button>
+        </div>
+        ${item.sharing_consent !== true ? `<div class="notice warn" style="margin-top:14px">Sharing consent is not confirmed. Do not publish this item to the public Community Gallery unless consent is confirmed.</div>` : ""}`;
+        $("#detailModal").classList.add("open");
+        $("#modalDone").addEventListener("click", closeModal);
+        $("#approveButton").addEventListener("click", () =>
+          reviewSubmission(item.id, "approved"),
+        );
+        $("#rejectButton").addEventListener("click", () =>
+          reviewSubmission(item.id, "rejected"),
+        );
+        const imageArea = $("#modalImageArea");
+        if (!item.image_path)
+          imageArea.innerHTML = `<div class="empty"><div class="empty-icon">▧</div><strong>No photograph</strong>No image path was saved for this submission.</div>`;
+        else {
+          try {
+            const url = await getSignedImageUrl(item.image_path);
+            imageArea.innerHTML = `<img class="preview-image" src="${escapeHtml(url)}" alt="Submitted photograph">`;
+          } catch (error) {
+            imageArea.innerHTML = `<div class="notice error">Could not create a private image URL: ${escapeHtml(error.message)}</div>`;
+          }
+        }
+      }
+
+      function closeModal() {
+        $("#detailModal").classList.remove("open");
+        state.currentSubmission = null;
+      }
+
+      async function reviewSubmission(id, newStatus) {
+        const button =
+          newStatus === "approved" ? $("#approveButton") : $("#rejectButton");
+        if (newStatus === "approved") {
+          const item = state.submissions.find(
+            (row) => String(row.id) === String(id),
+          );
+          if (item?.sharing_consent !== true) {
+            showToast(
+              "Approval blocked: sharing consent must be confirmed first.",
+            );
+            return;
+          }
+        }
+        if (!confirm(`Are you sure you want to ${newStatus} this submission?`))
+          return;
+        setBusy(button, true, "Saving…");
+        try {
+          // This update is enforced by Supabase RLS. Frontend role checks are
+          // for interface access only, never the database security boundary.
+          const { data, error } = await state.supabase
+            .from(CONFIG.submissionsTable)
+            .update({
+              status: newStatus,
+              reviewed_at: new Date().toISOString(),
+            })
+            .eq("id", id)
+            .select("id,status,reviewed_at")
+            .single();
+          if (error) throw error;
+          const index = state.submissions.findIndex(
+            (row) => String(row.id) === String(id),
+          );
+          if (index >= 0)
+            state.submissions[index] = { ...state.submissions[index], ...data };
+          closeModal();
+          renderSubmissionTable();
+          await loadOverview();
+          showToast(`Submission ${newStatus} successfully.`);
+        } catch (error) {
+          showToast(`Could not update submission: ${error.message}`);
+        } finally {
+          if (button) setBusy(button, false);
+        }
+      }
+
+      async function loadUsers() {
+        $("#userRows").innerHTML =
+          `<tr><td colspan="5" class="loading">Loading users…</td></tr>`;
+        try {
+          const result = await apiFetch(CONFIG.adminUsersEndpoint);
+          if (!Array.isArray(result.users))
+            throw new Error('Expected response shape: { "users": [...] }.');
+          state.users = result.users;
+          renderUsers();
+          clearNotice("#usersNotice");
+        } catch (error) {
+          $("#userRows").innerHTML =
+            `<tr><td colspan="5" class="empty">User data is not available.</td></tr>`;
+          $("#userCount").textContent = "Secure user endpoint required.";
+          showNotice(
+            "#usersNotice",
+            `Could not load users: ${error.message} Implement ${CONFIG.adminUsersEndpoint} as described in the setup notes.`,
+            "warn",
+          );
+        }
+      }
+
+      function renderUsers() {
+        const search = $("#userSearch").value.trim().toLowerCase();
+        const filtered = state.users.filter((user) =>
+          `${user.full_name || ""} ${user.email || ""}`
+            .toLowerCase()
+            .includes(search),
+        );
+        $("#userCount").textContent =
+          `Showing ${filtered.length} of ${state.users.length} users`;
+        if (!filtered.length) {
+          $("#userRows").innerHTML =
+            `<tr><td colspan="5"><div class="empty"><strong>No users found</strong>Try another search.</div></td></tr>`;
+          return;
+        }
+        $("#userRows").innerHTML = filtered
+          .map(
+            (user) => `
+        <tr>
+          <td><div class="table-title">${escapeHtml(user.full_name || "Name unavailable")}</div></td>
+          <td>${escapeHtml(user.email || "—")}</td>
+          <td>${escapeHtml(formatDate(user.created_at))}</td>
+          <td>${escapeHtml(formatDate(user.last_sign_in_at, true))}</td>
+          <td>${user.email_confirmed_at ? '<span class="status approved">Confirmed</span>' : '<span class="status pending">Unconfirmed</span>'}</td>
+        </tr>`,
+          )
+          .join("");
+      }
+
+      async function loadActivity() {
+        const feed = $("#activityFeed");
+
+        feed.innerHTML = `<div class="loading">Loading audit history…</div>`;
+        clearNotice("#auditNotice");
+
+        try {
+          const { data, error } = await state.supabase
+            .from("admin_audit_logs")
+            .select(
+              `
+        id,
+        submission_id,
+        submission_title,
+        actor_id,
+        actor_email,
+        action,
+        old_status,
+        new_status,
+        created_at
+      `,
+            )
+            .order("created_at", { ascending: false })
+            .limit(40);
+
+          if (error) throw error;
+
+          if (!data || data.length === 0) {
+            feed.innerHTML = `
+        <div class="empty">
+          <strong>No audit activity yet</strong>
+          New submissions and administrator actions will appear here.
+        </div>
+      `;
+            return;
+          }
+
+          const actionLabels = {
+            submitted: "New community submission",
+            approved: "Submission approved",
+            rejected: "Submission rejected",
+            status_changed: "Submission status changed",
+          };
+
+          feed.innerHTML = data
+            .map((log) => {
+              const title = log.submission_title || "Untitled submission";
+              const action = actionLabels[log.action] || "Archive activity";
+              const actor =
+                log.actor_email || "Administrator identity unavailable";
+
+              let detail = `Performed by: ${actor}`;
+
+              if (log.old_status || log.new_status) {
+                detail += ` · ${log.old_status || "New"} → ${log.new_status || "Unknown"}`;
+              }
+
+              return `
+        <div class="activity-item">
+          <span class="activity-dot"></span>
+          <div class="activity-copy">
+            <strong>${escapeHtml(action)}</strong>
+            <div>${escapeHtml(title)}</div>
+            <small>
+              ${escapeHtml(detail)}
+              · ${escapeHtml(formatDate(log.created_at, true))}
+            </small>
+          </div>
+        </div>
+      `;
+            })
+            .join("");
+
+          showNotice(
+            "#auditNotice",
+            "Connected to the database audit log.",
+            "success",
+          );
+        } catch (error) {
+          feed.innerHTML = `
+      <div class="empty">
+        <strong>Could not load audit history</strong>
+        ${escapeHtml(error.message)}
+      </div>
+    `;
+
+          showNotice(
+            "#auditNotice",
+            "Check the admin_audit_logs table, its SELECT policy, and your administrator account permissions.",
+            "error",
+          );
+        }
+      }
+
+      function navigate(page) {
+        $$(".page").forEach((el) =>
+          el.classList.toggle("active", el.id === `page-${page}`),
+        );
+        $$(".nav-link[data-page]").forEach((el) =>
+          el.classList.toggle("active", el.dataset.page === page),
+        );
+        $("#sidebar").classList.remove("open");
+        if (page === "submissions") loadSubmissions();
+        if (page === "users") loadUsers();
+        if (page === "activity") loadActivity();
+      }
+
+      function bindEvents() {
+        $("#loginForm").addEventListener("submit", login);
+        $("#logoutButton").addEventListener("click", logout);
+        $$(".nav-link[data-page]").forEach((button) =>
+          button.addEventListener("click", () => navigate(button.dataset.page)),
+        );
+        $("#mobileMenu").addEventListener("click", () =>
+          $("#sidebar").classList.toggle("open"),
+        );
+        $("#overviewRefresh").addEventListener("click", loadOverview);
+        $("#submissionsRefresh").addEventListener("click", loadSubmissions);
+        $("#usersRefresh").addEventListener("click", loadUsers);
+        $("#activityRefresh").addEventListener("click", loadActivity);
+        $("#viewAllSubmissions").addEventListener("click", () =>
+          navigate("submissions"),
+        );
+        $("#viewActivity").addEventListener("click", () =>
+          navigate("activity"),
+        );
+        $("#submissionSearch").addEventListener("input", renderSubmissionTable);
+        $("#statusFilter").addEventListener("change", renderSubmissionTable);
+        $("#userSearch").addEventListener("input", renderUsers);
+        $("#submissionRows").addEventListener("click", (event) => {
+          const button = event.target.closest("[data-action='view']");
+          if (button) openSubmission(button.dataset.id);
+        });
+        $("#modalClose").addEventListener("click", closeModal);
+        $("#detailModal").addEventListener("click", (event) => {
+          if (event.target === $("#detailModal")) closeModal();
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") closeModal();
+        });
+      }
+
+      async function start() {
+        bindEvents();
+        try {
+          initSupabase();
+          const {
+            data: { session },
+            error,
+          } = await state.supabase.auth.getSession();
+          if (error) throw error;
+          await verifySession(session);
+          state.supabase.auth.onAuthStateChange((_event, sessionNow) => {
+            // Defer async work out of the auth callback to avoid blocking SDK internals.
+            setTimeout(() => verifySession(sessionNow), 0);
+          });
+        } catch (error) {
+          showLogin(error.message);
+        }
+      }
+
+      start();
+    </script>
+  </body>
+</html>
